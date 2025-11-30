@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodShare - End Hunger Together</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        /* Background only for login/register screen */
+        body.login-bg {
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.8)),
+                        url('main.jpg') center/cover fixed;
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Clean background after login */
+        body.app-bg {
+            background: #f0f7f1;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #4CAF50;
+            padding: 25px;
+            text-align: center;
+            font-size: 42px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Login & Register Screen */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+            padding: 20px;
+        }
+        .auth-box {
+            background: rgba(255,255,255,0.97);
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            animation: fade 0.8s;
+        }
+        @keyframes fade { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+
+        h2 { color: #2e7d32; margin-bottom: 15px; }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+        input:focus { border-color: #4CAF50; outline: none; box-shadow: 0 0 10px rgba(76,175,80,0.3); }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 0;
+            font-size: 17px;
+        }
+        button:hover { background: #45a049; transform: translateY(-3px); }
+        .switch { margin-top: 20px; color: #666; }
+        .switch a { color: #4CAF50; font-weight: 600; cursor: pointer; }
+        .msg { margin: 15px 0; font-weight: 600; min-height: 24px; }
+        .success { color: #2e7d32; }
+        .error { color: #d32f2f; }
+
+        /* Main App After Login */
+        .main-container { display: none; padding: 30px 20px; }
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+        .role-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .role-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            background: #e8f5e9;
+        }
+        .role-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        .role-card h3 { font-size: 26px; color: #2e7d32; margin: 15px 0 10px; }
+
+        .page {
+            display: none;
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        .active { display: block !important; animation: fade 0.6s; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #4CAF50; color: white; padding: 15px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        tr:hover { background: #f0f8e9; }
+
+        .back-btn { background: #666; margin-top: 20px; }
+        .back-btn:hover { background: #444; }
+        .logout { background: #d32f2f; margin: 20px auto; display: block; width: 200px; }
+        .logout:hover { background: #b71c1c; }
+    </style>
+</head>
+<body class="login-bg">
+
+<header>FoodShare – Reduce Waste, Feed Hope</header>
+
+<!-- Register / Login Screen (with background image) -->
+<div id="auth" class="auth-container">
+    <!-- Register -->
+    <div id="register-box" class="auth-box">
+        <h2>Create Account</h2>
+        <input type="text" id="reg-name" placeholder="Full Name">
+        <input type="email" id="reg-email" placeholder="Email">
+        <input type="password" id="reg-pass" placeholder="Password">
+        <input type="password" id="reg-confirm" placeholder="Confirm Password">
+        <button onclick="register()">Register</button>
+        <div class="msg" id="reg-msg"></div>
+        <div class="switch">Already have account? <a onclick="showLogin()">Login here</a></div>
+    </div>
+
+    <!-- Login -->
+    <div id="login-box" class="auth-box" style="display:none;">
+        <h2>Welcome Back!</h2>
+        <input type="email" id="login-email" placeholder="Email">
+        <input type="password" id="login-pass" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <div class="msg" id="login-msg"></div>
+        <div class="switch">New user? <a onclick="showRegister()">Register here</a></div>
+    </div>
+</div>
+
+<!-- Main App After Login (clean background) -->
+<div id="main-app" class="main-container">
+    <div style="text-align:center; margin-bottom:30px;">
+        <h1>Welcome, <span id="user-name">User</span>!</h1>
+        <p style="font-size:18px; color:#555;">Choose your role to continue</p>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="role-grid">
+        <div class="role-card" onclick="showRole('donor')">
+            <img src="donor.jpg" alt="Donor">
+            <h3>Donor</h3>
+            <p>Donate surplus food</p>
+        </div>
+        <div class="role-card" onclick="showRole('receiver')">
+            <img src="receiver.jpg" alt="Receiver">
+            <h3>Receiver</h3>
+            <p>Request food help</p>
+        </div>
+        <div class="role-card" onclick="showRole('analyst')">
+            <img src="analyst.jpg" alt="Analyst">
+            <h3>Data Analyst</h3>
+            <p>View all data</p>
+        </div>
+        <div class="role-card" id="admin-card" style="display:none;" onclick="showRole('admin')">
+            <h3>Admin Panel</h3>
+            <p>Full system access</p>
+        </div>
+    </div>
+
+    <!-- Donor Page -->
+    <div id="donor-page" class="page">
+        <h2>Donate Food</h2>
+        <input type="text" id="d-name" placeholder="Your Name">
+        <input type="text" id="d-item" placeholder="Food Item">
+        <input type="text" id="d-qty" placeholder="Quantity">
+        <input type="text" id="d-loc" placeholder="Pickup Location">
+        <button onclick="submitDonation()">Submit Donation</button>
+        <div class="msg" id="d-msg"></div>
+        <h2>All Donations</h2>
+        <table id="donor-table"><tr><th>Name</th><th>Item</th><th>Qty</th><th>Location</th><th>Time</th></tr></table>
+        <button class="back-btn" onclick="backToRoles()">Back to Roles</button>
+    </div>
+
+    <!-- Receiver Page -->
+    <div id="receiver-page" class="page">
+        <h2>Request Food</h2>
+        <input type="text" id="r-name" placeholder="Your Name">
+        <input type="text" id="r-need" placeholder="Food Needed">
+        <input type="text" id="r-loc" placeholder="Your Location">
+        <button onclick="submitRequest()">Submit Request</button>
+        <div class="msg" id="r-msg"></div>
+        <h2>All Requests</h2>
+        <table id="request-table"><tr><th>Name</th><th>Needed</th><th>Location</th><th>Time</th></tr></table>
+        <button class="back-btn" onclick="backToRoles()">Back to Roles</button>
+    </div>
+
+    <!-- Analyst Page -->
+    <div id="analyst-page" class="page">
+        <h2>Data Analyst Dashboard</h2>
+        <p><strong>Total Donations:</strong> <span id="total-d">0</span> | <strong>Total Requests:</strong> <span id="total-r">0</span></p>
+        <h3>All Donations</h3>
+        <table id="analyst-d-table"><tr><th>Name</th><th>Item</th><th>Qty</th><th>Location</th><th>Time</th></tr></table>
+        <h3>All Requests</h3>
+        <table id="analyst-r-table"><tr><th>Name</th><th>Needed</th><th>Location</th><th>Time</th></tr></table>
+        <button class="back-btn" onclick="backToRoles()">Back to Roles</button>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let users = JSON.parse(localStorage.getItem('foodshare_users') || '[]');
+    let donations = JSON.parse(localStorage.getItem('foodshare_donations') || '[]');
+    let requests = JSON.parse(localStorage.getItem('foodshare_requests') || '[]');
+
+    function showRegister() {
+        document.getElementById('register-box').style.display = 'block';
+        document.getElementById('login-box').style.display = 'none';
+    }
+    function showLogin() {
+        document.getElementById('register-box').style.display = 'none';
+        document.getElementById('login-box').style.display = 'block';
+    }
+
+    window.register = function() {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+        const confirm = document.getElementById('reg-confirm').value;
+        const msg = document.getElementById('reg-msg');
+
+        if (!name || !email || !pass) return msg.innerHTML = '<span class="error">All fields required</span>';
+        if (pass !== confirm) return msg.innerHTML = '<span class="error">Passwords don\'t match</span>';
+        if (users.find(u => u.email === email)) return msg.innerHTML = '<span class="error">Email already registered</span>';
+
+        users.push({ name, email, password: pass, role: 'user' });
+        localStorage.setItem('foodshare_users', JSON.stringify(users));
+        msg.innerHTML = '<span class="success">Registered! Now login</span>';
+        setTimeout(showLogin, 1500);
+    };
+
+    window.login = function() {
+        const email = document.getElementById('login-email').value.trim();
+        const pass = document.getElementById('login-pass').value;
+        const msg = document.getElementById('login-msg');
+
+        const user = users.find(u => u.email === email && u.password === pass) ||
+                     (email === 'admin@foodshare.com' && pass === '1234' ? { name: 'Admin', email: 'admin@foodshare.com', role: 'admin' } : null);
+
+        if (!user) return msg.innerHTML = '<span class="error">Invalid credentials</span>';
+
+        currentUser = user;
+        document.body.className = 'app-bg';  // Change background
+        document.getElementById('auth').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        document.getElementById('user-name').textContent = user.name;
+        if (user.role === 'admin') document.getElementById('admin-card').style.display = 'block';
+    };
+
+    window.logout = function() {
+        if (confirm('Logout?')) {
+            currentUser = null;
+            document.body.className = 'login-bg';  // Restore background
+            document.getElementById('auth').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('admin-card').style.display = 'none';
+            showRegister();
+        }
+    };
+
+    function showRole(role) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(role + '-page')?.classList.add('active');
+        if (role === 'donor') renderDonations();
+        if (role === 'receiver') renderRequests();
+        if (role === 'analyst') renderAnalyst();
+    }
+
+    function backToRoles() {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    }
+
+    // Donor, Receiver, Analyst functions remain exactly the same
+    window.submitDonation = function() {
+        const d = {
+            name: document.getElementById('d-name').value || currentUser.name,
+            item: document.getElementById('d-item').value,
+            qty: document.getElementById('d-qty').value,
+            loc: document.getElementById('d-loc').value,
+            time: new Date().toLocaleString()
+        };
+        if (!d.item || !d.qty || !d.loc) return alert('Fill all fields!');
+        donations.push(d);
+        localStorage.setItem('foodshare_donations', JSON.stringify(donations));
+        document.getElementById('d-msg').innerHTML = '<span class="success">Donation added!</span>';
+        renderDonations();
+        document.querySelectorAll('#donor-page input').forEach(i => i.value = '');
+    };
+
+    function renderDonations() {
+        const table = document.getElementById('donor-table');
+        table.innerHTML = '<tr><th>Name</th><th>Item</th><th>Qty</th><th>Location</th><th>Time</th></tr>';
+        donations.slice().reverse().forEach(d => {
+            table.innerHTML += `<tr><td>${d.name}</td><td>${d.item}</td><td>${d.qty}</td><td>${d.loc}</td><td>${d.time}</td></tr>`;
+        });
+    }
+
+    window.submitRequest = function() {
+        const r = {
+            name: document.getElementById('r-name').value || currentUser.name,
+            need: document.getElementById('r-need').value,
+            loc: document.getElementById('r-loc').value,
+            time: new Date().toLocaleString()
+        };
+        if (!r.need || !r.loc) return alert('Fill all fields!');
+        requests.push(r);
+        localStorage.setItem('foodshare_requests', JSON.stringify(requests));
+        document.getElementById('r-msg').innerHTML = '<span class="success">Request submitted!</span>';
+        renderRequests();
+        document.querySelectorAll('#receiver-page input').f-orEach(i => i.value = '');
+    };
+
+    function renderRequests() {
+        const table = document.getElementById('request-table');
+        table.innerHTML = '<tr><th>Name</th><th>Needed</th><th>Location</th><th>Time</th></tr>';
+        requests.slice().reverse().forEach(r => {
+            table.innerHTML += `<tr><td>${r.name}</td><td>${r.need}</td><td>${r.loc}</td><td>${r.time}</td></tr>`;
+        });
+    }
+
+    function renderAnalyst() {
+        document.getElementById('total-d').textContent = donations.length;
+        document.getElementById('total-r').textContent = requests.length;
+        const dt = document.getElementById('analyst-d-table');
+        const rt = document.getElementById('analyst-r-table');
+        dt.innerHTML = '<tr><th>Name</th><th>Item</th><th>Qty</th><th>Location</th><th>Time</th></tr>';
+        rt.innerHTML = '<tr><th>Name</th><th>Needed</th><th>Location</th><th>Time</th></tr>';
+        donations.forEach(d => dt.innerHTML += `<tr><td>${d.name}</td><td>${d.item}</td><td>${d.qty}</td><td>${d.loc}</td><td>${d.time}</td></tr>`);
+        requests.forEach(r => rt.innerHTML += `<tr><td>${r.name}</td><td>${r.need}</td><td>${r.loc}</td><td>${r.time}</td></tr>`);
+    }
+
+    showRegister();
+</script>
+</body>
+</html>
